@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('carriers', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('code', 20)->unique();
+            $table->enum('type', ['air', 'sea', 'land', 'multimodal'])->default('sea');
+            $table->string('website')->nullable();
+            $table->string('tracking_url_template')->nullable()->comment('Use {tracking_number} as placeholder');
+            $table->string('api_endpoint')->nullable();
+            $table->string('api_key_env')->nullable()->comment('Env variable name for API key');
+            $table->boolean('is_active')->default(true);
+            $table->string('logo_path')->nullable();
+            $table->text('notes')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('carriers');
+    }
+};

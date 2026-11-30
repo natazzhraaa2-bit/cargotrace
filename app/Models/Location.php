@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Location extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'name', 'code', 'type', 'city', 'state', 'country', 'country_code',
+        'latitude', 'longitude', 'timezone', 'is_active',
+    ];
+
+    protected $casts = [
+        'latitude' => 'float',
+        'longitude' => 'float',
+        'is_active' => 'boolean',
+    ];
+
+    public function originShipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class, 'origin_location_id');
+    }
+
+    public function destinationShipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class, 'destination_location_id');
+    }
+
+    public function trackingEvents(): HasMany
+    {
+        return $this->hasMany(TrackingEvent::class);
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        return "{$this->name}, {$this->country}";
+    }
+
+    public function getCoordinatesAttribute(): ?array
+    {
+        if ($this->latitude && $this->longitude) {
+            return ['lat' => $this->latitude, 'lng' => $this->longitude];
+        }
+        return null;
+    }
+}
