@@ -74,8 +74,10 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        AuditLog::log('logout', auth()->user());
-        Auth::logout();
+        if (Auth::check()) {
+            AuditLog::log('logout', Auth::user());
+            Auth::logout();
+        }
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
