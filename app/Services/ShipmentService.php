@@ -114,14 +114,19 @@ class ShipmentService
 
             $shipment->update($updateData);
 
-            // Add tracking event
+            // Add tracking event (strip null/empty values so defaults are preserved)
+            $cleanEventData = array_filter(
+                $eventData,
+                fn ($value) => $value !== null && $value !== ''
+            );
+
             $this->trackingService->addEvent($shipment, array_merge([
                 'status' => $newStatus,
-                'description' => $eventData['description'] ?? "Status updated to: " . str_replace('_', ' ', $newStatus),
+                'description' => "Status updated to: " . str_replace('_', ' ', $newStatus),
                 'occurred_at' => now(),
                 'source' => 'manual',
                 'created_by' => auth()->id(),
-            ], $eventData));
+            ], $cleanEventData));
 
             // Create notification for customer
             $this->notifyCustomer($shipment, $newStatus, $oldStatus);
