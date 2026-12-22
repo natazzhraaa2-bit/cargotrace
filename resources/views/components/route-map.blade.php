@@ -126,20 +126,32 @@
     if (points.length > 0) {
         const coords = points.map(p => [p.lat, p.lng]);
 
-        points.forEach(p => {
-            let color = '#24212A';
-            let radius = 6;
-            if (p.type === 'origin') { color = '#A30D2D'; radius = 9; }
-            else if (p.type === 'current') { color = '#D97706'; radius = 9; }
-            else if (p.type === 'destination') { color = '#059669'; radius = 9; }
+        const routeLine = L.polyline(coords, {
+            color: '#A30D2D',
+            weight: 3.5,
+            opacity: 0.9,
+            dashArray: '7, 6',
+            smoothFactor: 1.5
+        }).addTo(map);
 
-            const marker = L.circleMarker([p.lat, p.lng], {
-                radius: radius,
-                fillColor: color,
-                color: '#ffffff',
-                weight: 2.5,
-                opacity: 1,
-                fillOpacity: 0.95
+        points.forEach((p, idx) => {
+            let color = '#24212A';
+            let size = 12;
+            if (p.type === 'origin') { color = '#A30D2D'; size = 18; }
+            else if (p.type === 'current') { color = '#D97706'; size = 18; }
+            else if (p.type === 'destination') { color = '#059669'; size = 18; }
+
+            const dotIcon = L.divIcon({
+                className: 'draggable-route-dot',
+                html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:2.5px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.3);cursor:grab;"></div>`,
+                iconSize: [size, size],
+                iconAnchor: [size / 2, size / 2],
+                popupAnchor: [0, -(size / 2)]
+            });
+
+            const marker = L.marker([p.lat, p.lng], {
+                icon: dotIcon,
+                draggable: true
             }).addTo(map);
 
             const formattedTime = p.time ? new Date(p.time).toLocaleString() : 'Not updated yet';
@@ -163,6 +175,14 @@
                 </div>
             `);
 
+            marker.on('drag', function(e) {
+                const pos = e.target.getLatLng();
+                coords[idx] = [pos.lat, pos.lng];
+                p.lat = pos.lat;
+                p.lng = pos.lng;
+                routeLine.setLatLngs(coords);
+            });
+
             marker.on('click', function() {
                 map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 5.5), {
                     duration: 0.8,
@@ -170,14 +190,6 @@
                 });
             });
         });
-
-        L.polyline(coords, {
-            color: '#A30D2D',
-            weight: 3.5,
-            opacity: 0.9,
-            dashArray: '7, 6',
-            smoothFactor: 1.5
-        }).addTo(map);
 
         map.fitBounds(coords, {
             padding: [45, 45],
