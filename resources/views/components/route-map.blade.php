@@ -62,11 +62,15 @@
 
     const map = L.map('{{ $mapId }}', {
         center: [20, 45],
-        zoom: 2.5,
-        minZoom: 2,
+        zoom: 2,
+        minZoom: 1,
         maxZoom: 18,
-        maxBounds: worldBounds,
-        maxBoundsViscosity: 1.0,
+        zoomControl: true,
+        scrollWheelZoom: true,
+        doubleClickZoom: true,
+        dragging: true,
+        touchZoom: true,
+        boxZoom: true,
         worldCopyJump: false,
         zoomSnap: 0.25,
         zoomDelta: 0.5,
@@ -82,11 +86,10 @@
 
     // Topographic layer (light green land + turquoise ocean) as default
     const googleTopo = L.tileLayer('https://{s}.google.com/vt/lyrs=p&hl=id&x={x}&y={y}&z={z}&scale=2', {
-        minZoom: 2,
+        minZoom: 1,
         maxZoom: 18,
         tileSize: 256,
-        noWrap: true,
-        bounds: worldBounds,
+        noWrap: false,
         keepBuffer: 4,
         updateWhenIdle: false,
         subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
@@ -94,11 +97,10 @@
     });
 
     const googleStreets = L.tileLayer('https://{s}.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}&scale=2', {
-        minZoom: 2,
+        minZoom: 1,
         maxZoom: 18,
         tileSize: 256,
-        noWrap: true,
-        bounds: worldBounds,
+        noWrap: false,
         keepBuffer: 4,
         updateWhenIdle: false,
         subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
@@ -106,10 +108,9 @@
     });
 
     const osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        minZoom: 2,
+        minZoom: 1,
         maxZoom: 18,
-        noWrap: true,
-        bounds: worldBounds,
+        noWrap: false,
         detectRetina: true,
         keepBuffer: 4,
         attribution: '&copy; OpenStreetMap contributors'
