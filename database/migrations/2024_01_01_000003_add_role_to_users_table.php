@@ -9,11 +9,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->enum('role', ['admin', 'operator', 'customer'])->default('customer')->after('email');
-            $table->string('phone', 20)->nullable()->after('role');
-            $table->string('company')->nullable()->after('phone');
-            $table->boolean('is_active')->default(true)->after('company');
-            $table->timestamp('last_login_at')->nullable()->after('is_active');
+            $table->enum('role', ['admin', 'operator', 'customer'])->default('customer');
+            $table->string('phone', 20)->nullable();
+            $table->string('company')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamp('last_login_at')->nullable();
         });
     }
 
